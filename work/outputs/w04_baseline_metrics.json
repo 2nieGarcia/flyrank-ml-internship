@@ -1,0 +1,16 @@
+{
+  "n_eligible": 77521,
+  "n_clients": 36,
+  "n_flagged": 24686,
+  "decay_base_rate": 0.3277,
+  "precision_at_100": 0.89,
+  "precision_at_1000": 0.751,
+  "lift_at_100": 2.72,
+  "lift_at_1000": 2.29,
+  "decay_rate_among_flagged": 0.4853,
+  "signal_verdicts": {
+    "staleness": "FALSE",
+    "trend": "CONFIRMED"
+  },
+  "rule": "score = max(0,-trend_h1)*ln(1+imp_h1) if trend_h1 <= -0.20 else 0; reason FALLING_AND_VISIBLE -> REFRESH"
+}

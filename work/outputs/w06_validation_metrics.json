@@ -1,0 +1,140 @@
+{
+  "notebook": "w06_validation_audit",
+  "population": {
+    "n_rows": 77521,
+    "n_clients": 36
+  },
+  "features": [
+    "log_imp_h1",
+    "days_imp_h1",
+    "log_imp_wk1",
+    "log_imp_wk2",
+    "trend_clip",
+    "wk2_share",
+    "max_day_share",
+    "stale_known",
+    "stale_filled"
+  ],
+  "seed": 0,
+  "sklearn": "1.9.1",
+  "time_aware_month_available": true,
+  "time_aware_info": {
+    "feb_rows": 57890,
+    "feb_clients": 28,
+    "feb_base_rate": 0.2226118500604595,
+    "clients_in_both_months": 24
+  },
+  "results": {
+    "LR | random split": {
+      "auc_mean": 0.6968693211164056,
+      "auc_sd": 0.0028043578084338606,
+      "auc_per_fold": [
+        0.6977,
+        0.6964,
+        0.6986,
+        0.6923,
+        0.6994
+      ],
+      "p@100": 0.98,
+      "p@1000": 0.86,
+      "base_rate": 0.32767895150991344
+    },
+    "Rule | random split": {
+      "auc_mean": 0.6290439864464348,
+      "auc_sd": 0.0031024237288974524,
+      "auc_per_fold": [
+        0.6283,
+        0.6325,
+        0.6243,
+        0.6309,
+        0.6293
+      ],
+      "p@100": 0.89,
+      "p@1000": 0.751,
+      "base_rate": 0.32767895150991344
+    },
+    "LR | grouped split": {
+      "auc_mean": 0.6514138611547445,
+      "auc_sd": 0.04334717226797993,
+      "auc_per_fold": [
+        0.6673,
+        0.7061,
+        0.5898,
+        0.6616,
+        0.6323
+      ],
+      "p@100": 0.96,
+      "p@1000": 0.855,
+      "base_rate": 0.32767895150991344
+    },
+    "Rule | grouped split": {
+      "auc_mean": 0.6226858276996958,
+      "auc_sd": 0.0486557058396554,
+      "auc_per_fold": [
+        0.6121,
+        0.6934,
+        0.5583,
+        0.6349,
+        0.6147
+      ],
+      "p@100": 0.89,
+      "p@1000": 0.751,
+      "base_rate": 0.32767895150991344
+    },
+    "LR | time-aware (train Feb, test Mar)": {
+      "auc_mean": 0.6726493854791091,
+      "auc_sd": null,
+      "auc_per_fold": [
+        0.6726
+      ],
+      "p@100": 0.94,
+      "p@1000": 0.844,
+      "base_rate": 0.32767895150991344
+    },
+    "Rule | March (no training)": {
+      "auc_mean": 0.6290507840736136,
+      "auc_sd": null,
+      "auc_per_fold": [
+        0.6291
+      ],
+      "p@100": 0.89,
+      "p@1000": 0.751,
+      "base_rate": 0.32767895150991344
+    },
+    "LR | grouped, week-2-only label": {
+      "auc_mean": 0.5077585325962104,
+      "auc_sd": 0.05450408251630136,
+      "auc_per_fold": [
+        0.5907,
+        0.441,
+        0.4869,
+        0.5172,
+        0.503
+      ],
+      "p@100": 0.61,
+      "p@1000": 0.457,
+      "base_rate": 0.30153119799796185
+    },
+    "Rule | grouped, week-2-only label": {
+      "auc_mean": 0.48803746446744006,
+      "auc_sd": 0.05000240371267588,
+      "auc_per_fold": [
+        0.4564,
+        0.5695,
+        0.4395,
+        0.4896,
+        0.4852
+      ],
+      "p@100": 0.31,
+      "p@1000": 0.322,
+      "base_rate": 0.30153119799796185
+    }
+  },
+  "leakage": {
+    "single_feature_max_auc": 0.66,
+    "features_above_0.90": [],
+    "positive_control_auc": 0.9998119319876455,
+    "clean_grouped_auc": 0.6514138611547445
+  },
+  "w05_reproduced": true
+}

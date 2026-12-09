@@ -1,0 +1,55 @@
+{
+ "model": [
+  "decayed_wk2",
+  "New LR with last7_share instead of last3_share"
+ ],
+ "pooled_p@1000": 0.126,
+ "top_client_share_of_top1000": 0.861,
+ "top_client_decay_rate_in_top1000": 0.016260162601626018,
+ "top_client_overall_wk2_base_rate": 0.16127388535031847,
+ "rest_of_top1000_decay_rate": 0.8057553956834532,
+ "folds": [
+  {
+   "fold": 0,
+   "n": 17610,
+   "base_rate": 0.30698466780238504,
+   "p@200_within_fold": 0.63,
+   "share_of_pooled_top1000": 0.034
+  },
+  {
+   "fold": 1,
+   "n": 14975,
+   "base_rate": 0.3573288814691152,
+   "p@200_within_fold": 0.565,
+   "share_of_pooled_top1000": 0.006
+  },
+  {
+   "fold": 2,
+   "n": 14988,
+   "base_rate": 0.3843074459567654,
+   "p@200_within_fold": 0.515,
+   "share_of_pooled_top1000": 0.021
+  },
+  {
+   "fold": 3,
+   "n": 14974,
+   "base_rate": 0.2193134766929344,
+   "p@200_within_fold": 0.525,
+   "share_of_pooled_top1000": 0.001
+  },
+  {
+   "fold": 4,
+   "n": 14974,
+   "base_rate": 0.2386803793241619,
+   "p@200_within_fold": 0.23,
+   "share_of_pooled_top1000": 0.938
+  }
+ ],
+ "cap50_p@1000": 0.554,
+ "cap50_clients_in_top1000": 33,
+ "rule_cap50_p@1000": 0.331,
+ "cap100_p@1000": 0.536,
+ "cap100_clients_in_top1000": 26,
+ "rule_cap100_p@1000": 0.334,
+ "base_rate_wk2": 0.30153119799796185
+}

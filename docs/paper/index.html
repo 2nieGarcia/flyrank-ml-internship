@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MJ8LKMNQ"></script>
+<script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date());</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which pages will lose search impressions next? An honest content-decay ranking on real search data</title>
+<meta name="description" content="A client-grouped test of a content-decay ranking on 77,521 real pages: it helps at the top of the queue, fails deeper, and why.">
+<link rel="canonical" href="https://antoniobgarciajr.netlify.app/paper/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Which pages will lose search impressions next? An honest content-decay ranking on real search data">
+<meta property="og:description" content="A client-grouped test of a content-decay ranking on 77,521 real pages: it helps at the top of the queue, fails deeper, and why.">
+<meta property="og:url" content="https://antoniobgarciajr.netlify.app/paper/">
+<meta property="og:image" content="https://antoniobgarciajr.netlify.app/paper/img/fig1_precision_at_k.png">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--text:#14161A;--bg:#FAFAF7;--blue:#1F3A5F;--accent:#C2410C;--rule:#d9d9d2}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:4rem}
+body{margin:0;background:var(--bg);color:var(--text);font:18px/1.6 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--blue)}
+h1,h2{color:var(--blue);line-height:1.25}
+h1{font-size:2rem;margin:1.2rem 0 .8rem}
+h2{font-size:1.45rem;margin:2.6rem 0 .6rem;border-top:1px solid var(--rule);padding-top:1.2rem}
+code,.mono{font-family:"IBM Plex Mono",ui-monospace,Consolas,monospace;font-size:.88em}
+nav.toc{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);padding:.5rem 1rem;font-size:.8rem}
+nav.toc ol{margin:0 auto;max-width:900px;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:.2rem .9rem}
+main{max-width:900px;margin:0 auto;padding:0 1rem 3rem}
+main>p,main>ul,main>ol,main>h1,main>h2,main>.byline,main>.abstract,main>.note,main>pre{max-width:70ch}
+.byline{color:#444;font-size:.9rem}
+.abstract{background:#fff;border-left:4px solid var(--blue);padding:.2rem 1rem;margin:1.2rem 0}
+.hl{color:var(--accent);font-weight:600}
+.note{background:#fff;border:1px solid var(--rule);padding:.2rem 1rem}
+figure{margin:1.6rem 0}
+figure img{width:100%;height:auto;display:block;border:1px solid var(--rule);background:#fff}
+figcaption{font-size:.9rem;color:#333;margin-top:.4rem;max-width:70ch}
+.tablewrap{overflow-x:auto;margin:1.2rem 0}
+table{border-collapse:collapse;font-size:.85rem;min-width:620px;width:100%}
+th,td{border-bottom:1px solid var(--rule);padding:.4rem .6rem;text-align:left}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+caption{text-align:left;font-size:.85rem;color:#333;padding-bottom:.4rem}
+footer{max-width:900px;margin:0 auto;padding:1rem;border-top:1px solid var(--rule);font-size:.9rem}
+@media (max-width:600px){body{font-size:17px}h1{font-size:1.6rem}}
+@media print{nav.toc{display:none}body{background:#fff;font-size:11pt}figure,table{break-inside:avoid}a{color:inherit}}
+</style>
+</head>
+<body>
+<nav class="toc" aria-label="Contents">
+<ol>
+<li><a href="#abstract">Abstract</a></li>
+<li><a href="#problem">Problem</a></li>
+<li><a href="#data">Data</a></li>
+<li><a href="#methodology">Methodology</a></li>
+<li><a href="#results">Results</a></li>
+<li><a href="#limitations">Limitations</a></li>
+<li><a href="#recommendations">Recommendations</a></li>
+<li><a href="#reproducibility">Reproducibility</a></li>
+<li><a href="#credit">Credit</a></li>
+</ol>
+</nav>
+<main>
+<h1>Which pages will lose search impressions next? An honest content-decay ranking on real search data</h1>
+<p class="byline">Antonio B. Garcia Jr. &middot; December 2026 &middot; <a href="https://github.com/2nieGarcia/flyrank-ml-internship">Repository</a> &middot; <a href="https://github.com/2nieGarcia/flyrank-ml-internship/blob/main/work/notebooks/capstone.ipynb">Capstone notebook</a></p>
+<h2 id="abstract">Abstract</h2>
+<div class="abstract">
+<p>Which pages on a client site will lose search impressions in the second half of a month, so an editor can review them first? I used March 2026 daily search data for 77,521 eligible pages across 36 clients from the FlyRank ML Internship dataset. A readable logistic regression was scored against a hand-style trend rule on identical splits, holding out whole clients, with a stricter label and a February-to-March time check. The weekday-safe model ranked the top 100 pages with precision of 0.71 on the strict label, against 0.31 for the rule and a 0.302 base rate, but its pooled top 1,000 reached only <span class="hl">0.126</span>, below that base rate, because one client filled most of it. The result is decision support for ordering human review per client, not a claim that refreshing a page wins impressions back.</p>
+</div>
+
+<h2 id="problem">1. Introduction: the problem</h2>
+<p>Picture an editor on a content team who looks after dozens of client sites and has a few hours this week. Thousands of published pages exist; she can review perhaps a hundred. Some of those pages are quietly losing search visibility, and she does not know which.</p>
+<p>That is content decay, and the decision is which pages an editor reviews first. A ranked list does not decide what to change. It only orders the work, and the editor checks each page before doing anything.</p>
+<p>The question is therefore narrow: using only what was observable by the middle of a month, can a simple model order pages so that those that later lost impressions come first, and does it do better than a rule an editor could apply by hand?</p>
+
+<h2 id="data">2. Data</h2>
+<p>The source is the FlyRank internship warehouse: the daily content-performance table, one row per content item per day. The March 2026 partition holds 9,841,378 rows for 331,437 items across 55 clients. February (7,355,108 rows) was read for a time check, and April for a light monitoring check.</p>
+<p>Features use 1 to 15 March. The label uses 16 to 31 March, and the decision moment is 16 March. A page is labelled <code>decayed</code> when its average daily impressions in the label window are at most 0.8 times its feature-window average. Only pages with at least 100 impressions in the feature window are labelled, because a fall from 3 to 2 impressions is noise.</p>
+<p>That leaves 77,521 pages from 36 clients. The base rate of decay is 0.328 in March.</p>
+<p>Excluded: every analytics column (only 4.2% of rows carry it, so a model would learn which clients have it connected), clients whose search data started late or was empty, label-window columns, pre-computed trend fields, and page or client identifiers as features. No client names, domains, page URLs, queries or hashed ids appear anywhere in this paper.</p>
+
+<h2 id="methodology">3. Methodology</h2>
+<p><strong>Assumptions.</strong> One calendar month. The label is a two-week comparison inside that month, so it depends on the calendar as well as on content. Models see only columns observable on 15 March.</p>
+<p><strong>Features.</strong> Fourteen, all from the feature window: log impressions, active days, week 1 and week 2 volume, a clipped week-2-versus-week-1 trend, busiest-day share, two staleness fields, position drift, a position-known flag, click-through drift, daily variability, and the share of impressions in the last 7 days (<code>last7_share</code>).</p>
+<p><strong>Baseline.</strong> A trend rule with no fitted weights: for pages whose trend is at or below -20%, score is the size of the drop times the log of impressions. It is what an editor could do by hand.</p>
+<p><strong>Model.</strong> A scaled logistic regression. A gradient-boosting model and a shallow tree did not beat it in an earlier check, so the readable one stayed.</p>
+<p><strong>Validation.</strong> Three designs, all on the same pages as the baseline:</p>
+<ul>
+<li>Five folds grouped by client, so the model is always scored on sites it has not seen. Random row splits inflated the score.</li>
+<li>A strict label (week-2-only): decayed when the 16 to 31 March daily average is at most 0.8 times the 8 to 15 March average. This removes the case where a page that already fell in week 2 only has to stay low to count.</li>
+<li>A time check: train on February, test on March.</li>
+</ul>
+<p><strong>Leakage checks.</strong> I planted a label-window column to confirm the checks can catch leakage; it drove AUC to 1.000 (0.9998 before rounding in the committed receipt). No single honest feature exceeded AUC 0.90. The full model's gain on the strict label came mostly from <code>last3_share</code> (the last three days, Friday to Sunday), which mixes a weekday effect with a drop already inside the window. I replaced it with the weekday-safe <code>last7_share</code>. The week-7 selection rule was written before the run and then overridden, with the reason documented in the notebook.</p>
+
+<h2 id="results">4. Results</h2>
+<p>Everything below uses 5 client-grouped folds and the same pages for model and rule, with the base rate beside each number: 0.328 on the original label, 0.302 on the strict label. Precision at 100 over 77,521 pages is a count out of 100, so a gap of one or two pages is noise.</p>
+<p>On the original label the first logistic regression had AUC 0.651 and precision@100 of 0.96, against 0.623 and 0.89 for the rule. Part of that score reflects drops that persist from week 2 into the label window.</p>
+
+<figure>
+<img src="img/fig1_precision_at_k.png" width="1200" height="700" alt="Precision at the top of the queue on the strict label: the model leads at the top 100 but falls below the base rate at the top 1,000">
+<figcaption><strong>Figure 1.</strong> Precision at the top of the ranked queue, strict label, whole clients held out. The model leads at the top 100 (0.71 vs 0.31), but its pooled top 1,000 falls to 0.13, below the base rate, because one client fills it.</figcaption>
+</figure>
+
+<p>On the strict label the first model falls to AUC 0.508 (rule 0.488). The weekday-safe model recovers to AUC 0.593 with precision@100 of 0.71. A full model that kept <code>last3_share</code> reached 0.668, but the ablation points to the weekday effect, so it is not used.</p>
+
+<figure>
+<img src="img/fig2_validation.png" width="1200" height="700" alt="Scores fall as validation gets stricter: random split highest, then grouped, then strict label, with the February to March check in between">
+<figcaption><strong>Figure 2.</strong> Each stricter validation lowers the score, which is why the strict numbers are the ones to trust.</figcaption>
+</figure>
+
+<figure>
+<img src="img/fig3_ablation.png" width="1200" height="700" alt="Removing last3_share drops strict-label AUC from 0.668 to 0.530, showing the gain was a weekday effect">
+<figcaption><strong>Figure 3.</strong> Removing <code>last3_share</code> costs most of the gain (AUC 0.668 to 0.530), so I read that gain as a weekday artefact.</figcaption>
+</figure>
+
+<div class="tablewrap">
+<table>
+<caption>Headline numbers. Base rate 0.302 on the strict label; 0.328 on the original label.</caption>
+<thead><tr><th>Setting</th><th class="n">AUC</th><th class="n">p@100</th><th class="n">p@1000</th></tr></thead>
+<tbody>
+<tr><td>Original label, first model</td><td class="n">0.651</td><td class="n">0.96</td><td class="n">&ndash;</td></tr>
+<tr><td>Original label, trend rule</td><td class="n">0.623</td><td class="n">0.89</td><td class="n">0.751 (unsplit)</td></tr>
+<tr><td>Strict label, first model</td><td class="n">0.508</td><td class="n">0.61</td><td class="n">0.457</td></tr>
+<tr><td>Strict label, trend rule</td><td class="n">0.488</td><td class="n">0.31</td><td class="n">0.322</td></tr>
+<tr><td>Strict label, weekday-safe model (chosen)</td><td class="n">0.593</td><td class="n">0.71</td><td class="n"><span class="hl">0.126</span></td></tr>
+<tr><td>Time check, Feb to Mar: first / weekday-safe</td><td class="n">0.673 / 0.689</td><td class="n">&ndash;</td><td class="n">&ndash;</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>The top 1,000 fails on the strict label</h3>
+<p>On the strict label the chosen model's pooled precision@1000 is <span class="hl">0.126</span>, below the 0.302 base rate. A follow-up diagnostic found why. One held-out client fills 86% of the pooled top 1,000, and only 1.6% of those pages decayed, although that client's own decay rate is 16%. The remaining pages in the top 1,000 decayed at 81%.</p>
+<p>Inside four of the five client folds, precision@200 was 0.52 to 0.63 against fold base rates of 0.22 to 0.38. In the fold holding that one client it was 0.23. Scores did not transfer across clients, so a raw pooled queue is unsafe.</p>
+<p>An exploratory, post-hoc check capped each client at 50 pages before pooling. That gave precision@1000 of 0.554, against 0.331 for the trend rule under the same cap, spread over 33 clients. A cap of 100 gave 0.536 against 0.334. I chose the cap after seeing the problem, so treat these as a hypothesis that needs a fresh month to confirm.</p>
+
+<h2 id="limitations">5. Limitations and honest framing</h2>
+<ul>
+<li><strong>Weak lift on the strict label.</strong> AUC of 0.593 is a modest, directional signal. Top-100 precision looks larger because the head of the queue is mostly pages that already collapsed.</li>
+<li><strong>Pooled depth is unsafe.</strong> Precision@1000 of 0.126 versus a 0.302 base rate; one client dominated the list and scores do not carry across clients. The per-client cap is post-hoc and unconfirmed.</li>
+<li><strong>One month, one release.</strong> The base rate moved from 0.328 in March to 0.503 in April, and the 35 clients present in both months show the same 0.503, so it is not the client mix. The cause is unknown. April AUC was 0.578 for the model and 0.550 for the rule, and <code>last3_share</code> drifted (PSI 0.354) while <code>last7_share</code> did not (0.025).</li>
+<li><strong>Observed, not causal.</strong> The label is observed impressions. No page refresh was tested, so nothing here shows that refreshing wins impressions back.</li>
+<li><strong>No claim about search engines.</strong> This models outcomes for one portfolio of sites. It says nothing about how any search engine ranks pages.</li>
+<li><strong>Unknowns.</strong> Staleness could barely be tested, and page text was unavailable, so the buckets below are rules on traffic columns, not topics.</li>
+</ul>
+
+<h2 id="recommendations">6. Ranked recommendations</h2>
+<p>This is a playbook for human reviewers. Buckets are fixed-threshold rules on feature-window traffic; the thresholds are assumptions and were not tuned on the label.</p>
+<ol>
+<li><strong>Rank within each client, or cap per client, before pooling.</strong> The raw pooled queue failed at depth. Start with a cap near 50 pages per client and re-test on a new month.</li>
+<li><strong>Falling visible pages: review for refresh first.</strong> Highest decay rate of the buckets: 0.434 across 7,974 pages, against 0.328 overall. On the strict label this bucket decays below base rate, so many already fell and stay low; confirm something is left to win back.</li>
+<li><strong>Flat but slipping position: review title and intent.</strong> Decay rate 0.396 across 1,549 pages. On the strict label it is the one bucket that stays above base rate: 0.400 against 0.302. A position slip with steady impressions may reflect intent or competitor change.</li>
+<li><strong>Spikes: check before acting.</strong> Decay rate 0.410 across 2,940 pages, but a one-day burst may explain the later fall.</li>
+<li><strong>Low demand: monitor.</strong> Decay rate 0.322 across 48,052 pages, near base rate.</li>
+<li><strong>Steady visible pages: no action.</strong> Lowest decay rate, 0.272 across 17,006 pages.</li>
+</ol>
+
+<figure>
+<img src="img/fig4_bucket_decay.png" width="1200" height="700" alt="Decay rate by traffic bucket on the original label: falling visible pages highest at 0.434, steady visible pages lowest at 0.272, overall 0.328">
+<figcaption><strong>Figure 4.</strong> On the original label, falling visible pages decayed most often and steady visible pages least. On the strict label that order does not hold, so read the buckets as review prompts, not a ranking.</figcaption>
+</figure>
+
+<p><strong>Review rules.</strong> At most 20 pages per client per batch. Check seasonality, site changes, tracking gaps and page intent first. Never automate publishing, deleting, redirects or <code>noindex</code>. Re-audit before the next monthly queue if the base rate moves more than 5 points; that trigger fired for April.</p>
+
+<h2 id="reproducibility">7. Reproducibility</h2>
+<p>Code and receipts live in the <a href="https://github.com/2nieGarcia/flyrank-ml-internship">repository</a>. Every number in this paper is loaded from committed JSON files in <code>work/outputs/</code>. The random seed is 0.</p>
+<ul>
+<li><a href="https://github.com/2nieGarcia/flyrank-ml-internship/blob/main/work/notebooks/w03_data_contract.ipynb">w03_data_contract.ipynb</a> and <a href="https://github.com/2nieGarcia/flyrank-ml-internship/blob/main/work/notebooks/w03_feature_leakage_check.ipynb">w03_feature_leakage_check.ipynb</a></li>
+<li><a href="https://github.com/2nieGarcia/flyrank-ml-internship/blob/main/work/notebooks/w04_baseline_score.ipynb">w04_baseline_score.ipynb</a> and <a href="https://github.com/2nieGarcia/flyrank-ml-internship/blob/main/work/notebooks/w04_signal_audit.ipynb">w04_signal_audit.ipynb</a></li>
+<li><a href="https://github.com/2nieGarcia/flyrank-ml-internship/blob/main/work/notebooks/w05_model.ipynb">w05_model.ipynb</a></li>
+<li><a href="https://github.com/2nieGarcia/flyrank-ml-internship/blob/main/work/notebooks/w06_validation_audit.ipynb">w06_validation_audit.ipynb</a></li>
+<li><a href="https://github.com/2nieGarcia/flyrank-ml-internship/blob/main/work/notebooks/w07_action_playbook.ipynb">w07_action_playbook.ipynb</a></li>
+<li><a href="https://github.com/2nieGarcia/flyrank-ml-internship/blob/main/work/notebooks/capstone.ipynb">capstone.ipynb</a></li>
+<li><a href="https://github.com/2nieGarcia/flyrank-ml-internship/blob/main/work/scripts/w08_p1000_check.py">w08_p1000_check.py</a> (the precision@1000 diagnostic)</li>
+</ul>
+<p>To rerun: set a Hugging Face access token for the dataset, create a Python virtual environment with the repo's requirements, then run the notebooks in order (w03 through w07, then the capstone and the diagnostic script).</p>
+
+<h2 id="credit">8. Acknowledgments and data credit</h2>
+<p>Built on the <a href="https://flyrank.ai">FlyRank ML Internship dataset</a>.</p>
+<p class="note">AI transparency: built with Claude (Anthropic) as a coding and writing partner. The numbers come from committed notebook receipts.</p>
+</main>
+<footer><a href="https://antoniobgarciajr.netlify.app">&larr; antoniobgarciajr.netlify.app</a> &middot; Antonio B. Garcia Jr.</footer>
+</body>
+</html>
